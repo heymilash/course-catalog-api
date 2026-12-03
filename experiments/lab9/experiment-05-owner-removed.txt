@@ -1,0 +1,7 @@
+request                           anonymous           student             admin
+GET /courses                      200                 200                 200
+GET /me                           401                 200                 200
+GET /enrollments                  401                 403                 200
+POST /enrollments, yourself       401                 201                 -
+POST /enrollments, another        401                 201 (want 403)      201
+13 of 14 as expected

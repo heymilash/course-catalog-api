@@ -1,0 +1,10 @@
+ok   me, no token                  Authentication required
+ok   me, student                   aigerim@example.com student
+ok   students, student             Admin role required
+ok   students, admin               3
+FAIL student(2).email, student     ?
+ok   student(1).email, student     aigerim@example.com
+ok   student(2).email, admin       daniyar@example.com
+FAIL enrollments -> student.email  ?
+ok   bad token                     HTTP 401
+7 of 9 as expected

@@ -1,0 +1,10 @@
+ok   valid token                     200  aigerim@example.com
+FAIL expired                         200  aigerim@example.com
+FAIL signed with another key         200  aigerim@example.com
+FAIL another issuer                  200  aigerim@example.com
+FAIL no exp                          200  aigerim@example.com
+ok   sub is not a number             401  Invalid or expired token
+ok   sub of missing user             401  Invalid or expired token
+FAIL payload edited, old signature   200  admin@example.com
+FAIL alg none, no signature          200  admin@example.com
+3 of 9 as expected

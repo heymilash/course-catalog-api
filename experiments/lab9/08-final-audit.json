@@ -1,0 +1,51 @@
+{
+  "course-catalog-api": {
+    "env_files_not_tracked": true,
+    "key_or_full_jwt_in_source_or_logs": false
+  },
+  "course-catalog": {
+    "env_files_not_tracked": true,
+    "key_or_full_jwt_in_source_or_logs": false
+  },
+  "documentation": {
+    "six_sections": true,
+    "open_spots": 16,
+    "threats": 6,
+    "experiments": 8,
+    "links_exist": true
+  },
+  "schema_checks": [
+    {
+      "sqlstate": "23514",
+      "constraint": "users_role_check"
+    },
+    {
+      "sqlstate": "23505",
+      "constraint": "users_email_key"
+    },
+    {
+      "sqlstate": "23505",
+      "constraint": "users_student_id_key"
+    },
+    {
+      "sqlstate": "23503",
+      "constraint": "users_student_id_fkey"
+    },
+    {
+      "on_delete_set_null": true,
+      "transaction_rolled_back": true
+    }
+  ],
+  "jwt_extra_checks": {
+    "role_claim_cannot_grant_admin": true,
+    "malformed_subject_cases_401": 7
+  },
+  "counts": [
+    6,
+    3,
+    6,
+    4
+  ],
+  "revision": "0003",
+  "pages_http_200": true
+}

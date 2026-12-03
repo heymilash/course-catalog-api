@@ -1,0 +1,4 @@
+BEGIN
+psql:seed.sql:4: ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "users" references "students".
+HINT:  Truncate table "users" at the same time, or use TRUNCATE ... CASCADE.

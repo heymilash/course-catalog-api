@@ -1,0 +1,5 @@
+ok   4 users in the table
+ok   every hash is argon2id
+ok   roles and student links
+ok   passwords match their hashes
+4 of 4 as expected

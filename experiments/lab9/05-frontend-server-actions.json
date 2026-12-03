@@ -1,0 +1,43 @@
+[
+  {
+    "case": "anonymous / forged cookie",
+    "statuses": [
+      307,
+      307
+    ],
+    "anonymous_api_calls": 0,
+    "forged_cookie_api_log": [
+      "INFO:     127.0.0.1:53578 - \"GET /me HTTP/1.1\" 401 Unauthorized"
+    ]
+  },
+  {
+    "case": "wrong password",
+    "status": 200,
+    "generic_error": true,
+    "email_preserved": true,
+    "password_empty": true
+  },
+  {
+    "case": "successful Server Action login",
+    "status": 303,
+    "account_status": 200,
+    "cookie": {
+      "name": "session",
+      "value": "[REDACTED]",
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax",
+      "path": "/",
+      "maxAge": 900
+    },
+    "token_in_html": false
+  },
+  {
+    "case": "logout Server Action",
+    "status": 303,
+    "session_deleted": true,
+    "account_after_logout": 307,
+    "copied_token_me_status": 200,
+    "jwt_not_revoked": true
+  }
+]

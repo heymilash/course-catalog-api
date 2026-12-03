@@ -1,0 +1,14 @@
+{
+  "header": {
+    "alg": "HS256",
+    "typ": "JWT"
+  },
+  "claims": {
+    "sub": "2",
+    "iss": "course-catalog-api",
+    "iat": 1796269750,
+    "exp": 1796270650
+  },
+  "signature_characters": 43,
+  "token_omitted": true
+}

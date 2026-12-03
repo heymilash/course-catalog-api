@@ -1,0 +1,101 @@
+[
+  {
+    "route": "GET /",
+    "codes": {
+      "anonymous": 200,
+      "student": 200,
+      "admin": 200
+    },
+    "open": true
+  },
+  {
+    "route": "GET /me",
+    "codes": {
+      "anonymous": 401,
+      "student": 200,
+      "admin": 200
+    },
+    "open": false
+  },
+  {
+    "route": "GET /courses",
+    "codes": {
+      "anonymous": 200,
+      "student": 200,
+      "admin": 200
+    },
+    "open": true
+  },
+  {
+    "route": "GET /courses/{course_id}",
+    "codes": {
+      "anonymous": 404,
+      "student": 404,
+      "admin": 404
+    },
+    "open": true
+  },
+  {
+    "route": "POST /courses/{course_id}/like",
+    "codes": {
+      "anonymous": 404,
+      "student": 404,
+      "admin": 404
+    },
+    "open": true
+  },
+  {
+    "route": "POST /students",
+    "codes": {
+      "anonymous": 422,
+      "student": 422,
+      "admin": 422
+    },
+    "open": true
+  },
+  {
+    "route": "GET /enrollments",
+    "codes": {
+      "anonymous": 401,
+      "student": 403,
+      "admin": 200
+    },
+    "open": false
+  },
+  {
+    "route": "POST /enrollments",
+    "codes": {
+      "anonymous": 401,
+      "student": 422,
+      "admin": 422
+    },
+    "open": false
+  },
+  {
+    "route": "GET /students/{student_id}",
+    "codes": {
+      "anonymous": 404,
+      "student": 404,
+      "admin": 404
+    },
+    "open": true
+  },
+  {
+    "route": "GET /students/{student_id}/enrollments",
+    "codes": {
+      "anonymous": 200,
+      "student": 200,
+      "admin": 200
+    },
+    "open": true
+  },
+  {
+    "route": "GET /stats/courses",
+    "codes": {
+      "anonymous": 200,
+      "student": 200,
+      "admin": 200
+    },
+    "open": true
+  }
+]

@@ -1,0 +1,12 @@
+field                   anonymous
+Query.courses           open
+Query.course            open
+Query.me                Authentication required
+Query.students          Admin role required
+Query.student           open
+Query.enrollments       open
+Course.enrollments      open
+Student.enrollments     open
+Student.email           Not allowed to read this field
+Mutation.enroll         open
+Mutation.likeCourse     open

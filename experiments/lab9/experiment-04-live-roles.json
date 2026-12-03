@@ -1,0 +1,38 @@
+[
+  {
+    "email": "admin@example.com",
+    "same_token_for_all_requests": true,
+    "responses": [
+      {
+        "database_role": "admin",
+        "status": 200
+      },
+      {
+        "database_role": "student",
+        "status": 403
+      },
+      {
+        "database_role": "admin",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "email": "aigerim@example.com",
+    "same_token_for_all_requests": true,
+    "responses": [
+      {
+        "database_role": "student",
+        "status": 403
+      },
+      {
+        "database_role": "admin",
+        "status": 200
+      },
+      {
+        "database_role": "student",
+        "status": 403
+      }
+    ]
+  }
+]

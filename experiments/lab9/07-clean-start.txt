@@ -1,0 +1,186 @@
+Fresh isolated course_catalog_lab9 on PostgreSQL port 5437. SECRET_KEY retained only in .env.
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, create catalog tables
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, add course level
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, create users
+
+BEGIN
+TRUNCATE TABLE
+INSERT 0 6
+INSERT 0 3
+INSERT 0 6
+COMMIT
+
+created users: 4
+
+
+ok   4 users in the table
+ok   every hash is argon2id
+ok   roles and student links
+ok   passwords match their hashes
+4 of 4 as expected
+
+
+courses: 6 rows
+students: 3 rows
+enrollments: 6 rows
+names only in models: none
+names only in database: none
+
+
+No new upgrade operations detected.
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+
+try_auth.py
+ok   login: right password     200  www-authenticate: -
+ok   login: wrong password     401  www-authenticate: Bearer
+ok   login: unknown email      401  www-authenticate: Bearer
+ok   /me without token         401  www-authenticate: Bearer
+ok   /me with token            200  www-authenticate: -
+ok   /me garbage token         401  www-authenticate: Bearer
+6 of 6 as expected
+
+
+try_tokens.py
+ok   valid token                     200  aigerim@example.com
+ok   expired                         401  Invalid or expired token
+ok   signed with another key         401  Invalid or expired token
+ok   another issuer                  401  Invalid or expired token
+ok   no exp                          401  Invalid or expired token
+ok   sub is not a number             401  Invalid or expired token
+ok   sub of missing user             401  Invalid or expired token
+ok   payload edited, old signature   401  Invalid or expired token
+ok   alg none, no signature          401  Invalid or expired token
+9 of 9 as expected
+
+
+try_timing.py
+wrong password, 40 requests per case
+unknown email   median   81.13 ms
+known email     median   83.99 ms
+
+
+try_access.py
+request                           anonymous           student             admin
+GET /courses                      200                 200                 200
+GET /me                           401                 200                 200
+GET /enrollments                  401                 403                 200
+POST /enrollments, yourself       401                 201                 -
+POST /enrollments, another        401                 403                 201
+14 of 14 as expected
+
+
+try_errors.py
+ok   email already taken  409  application/problem+json  email-taken
+ok   already enrolled     409  application/problem+json  already-enrolled
+ok   unknown course       404  application/problem+json  course-not-found
+ok   unknown student      404  application/problem+json  student-not-found
+ok   name too short       422  application/problem+json  validation-error
+5 of 5 as expected
+
+
+try_graphql_access.py
+ok   me, no token                  Authentication required
+ok   me, student                   aigerim@example.com student
+ok   students, student             Admin role required
+ok   students, admin               3
+ok   student(2).email, student     Daniyar Bekov, email None
+ok   student(1).email, student     aigerim@example.com
+ok   student(2).email, admin       daniyar@example.com
+ok   enrollments -> student.email  2 shown, 2 hidden
+ok   bad token                     HTTP 401
+9 of 9 as expected
+
+
+try_graphql.py
+ok   courses(limit: 2)           ai-integration,modern-frontend
+ok   course(id: "api-design")    API Design: REST vs GraphQL
+ok   course(id: "nope")          None
+ok   student(id: 2) -> courses   3
+ok   enroll twice                ALREADY_ENROLLED
+ok   enroll: unknown course      COURSE_NOT_FOUND
+ok   enroll: unknown student     STUDENT_NOT_FOUND
+ok   unknown field               Cannot query field 'titel' on type 'Course'
+8 of 8 as expected
+
+
+try_n_plus_1.py
+students -> enrollments -> course    rows: 3   SQL queries: 4
+enrollments -> course, student       rows: 6   SQL queries: 4
+
+
+try_protection.py
+case               status  result
+depth 6 (cycle)    200     'Cycle' exceeds maximum operation depth of 5
+12 aliases         200     12 aliases found. Allowed: 10
+limit -1           200     limit must be between 1 and 100
+id "abc"           200     Invalid ID: 'abc'
+id of 20 digits    200     Unexpected error.
+introspection      200     data, no errors
+
+
+flood_likes.py
+HTTP status: 200
+error: 12 aliases found. Allowed: 10
+SQL queries: 0
+
+
+         requests  rounds  bytes   SQL queries
+REST     5         2       1145    5
+GraphQL  1         1       339     3
+
+
+route                                       anonymous   student     admin
+GET /                                       200         200         200
+GET /me                                     401         200         200
+GET /courses                                200         200         200
+GET /courses/{course_id}                    404         404         404
+POST /courses/{course_id}/like              404         404         404
+POST /students                              422         422         422
+GET /enrollments                            401         403         200
+POST /enrollments                           401         422         422
+GET /students/{student_id}                  404         404         404
+GET /students/{student_id}/enrollments      200         200         200
+GET /stats/courses                          200         200         200
+
+open without a token:
+  GET /
+  GET /courses
+  GET /courses/{course_id}
+  POST /courses/{course_id}/like
+  POST /students
+  GET /students/{student_id}
+  GET /students/{student_id}/enrollments
+  GET /stats/courses
+
+
+field                   anonymous
+Query.courses           open
+Query.course            open
+Query.me                Authentication required
+Query.students          Admin role required
+Query.student           open
+Query.enrollments       open
+Course.enrollments      open
+Student.enrollments     open
+Student.email           Not allowed to read this field
+Mutation.enroll         open
+Mutation.likeCourse     open
+
+
+PASS: 6/3/6/4, head 0003; Lab 7 and Lab 8 heads still 0002. Scanners 11 routes/11 fields, 8+8 open.
+/login: HTTP 200
+/my-courses: HTTP 200
+/my-courses-rest: HTTP 200
+/account: 307 to /login for no cookie
+/account: 307 to /login for forged cookie

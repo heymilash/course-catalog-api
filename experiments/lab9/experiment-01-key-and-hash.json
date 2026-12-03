@@ -1,0 +1,21 @@
+[
+  {
+    "case": "missing",
+    "exit_code": 1,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import config\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\config.py\", line 15, in <module>\n    settings = Settings()\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\.venv\\Lib\\site-packages\\pydantic_settings\\main.py\", line 262, in __init__\n    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 263, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 1 validation error for Settings\nsecret_key\n  Field required [type=missing, input_value={'database_url': 'postgre..._introspection': 'true'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\n"
+  },
+  {
+    "case": "short",
+    "exit_code": 1,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import config\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\config.py\", line 15, in <module>\n    settings = Settings()\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\.venv\\Lib\\site-packages\\pydantic_settings\\main.py\", line 262, in __init__\n    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\77712\\Desktop\\4 course\\WEB\\course-catalog-api\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 263, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 1 validation error for Settings\nsecret_key\n  String should have at least 32 characters [type=string_too_short, input_value='short', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short\n"
+  },
+  {
+    "hash_ms": 74.84,
+    "algorithm": "argon2id",
+    "version": "v=19",
+    "parameters": "m=65536,t=3,p=4",
+    "new_salts_differ": true,
+    "both_verify": true,
+    "wrong_rejected": true
+  }
+]

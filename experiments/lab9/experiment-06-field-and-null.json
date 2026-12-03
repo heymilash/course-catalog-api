@@ -1,0 +1,111 @@
+{
+  "before": {
+    "status": 200,
+    "body": {
+      "data": {
+        "student": {
+          "name": "Daniyar Bekov",
+          "email": null
+        }
+      },
+      "errors": [
+        {
+          "message": "Not allowed to read this field",
+          "locations": [
+            {
+              "line": 1,
+              "column": 26
+            }
+          ],
+          "path": [
+            "student",
+            "email"
+          ]
+        }
+      ]
+    }
+  },
+  "path_only_leak": {
+    "status": 200,
+    "body": {
+      "data": {
+        "student": {
+          "name": "Daniyar Bekov",
+          "email": "daniyar@example.com"
+        }
+      }
+    }
+  },
+  "non_null_student": {
+    "status": 200,
+    "body": {
+      "data": {
+        "student": null
+      },
+      "errors": [
+        {
+          "message": "Not allowed to read this field",
+          "locations": [
+            {
+              "line": 1,
+              "column": 26
+            }
+          ],
+          "path": [
+            "student",
+            "email"
+          ]
+        }
+      ]
+    }
+  },
+  "non_null_enrollments": {
+    "status": 200,
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "message": "Not allowed to read this field",
+          "locations": [
+            {
+              "line": 1,
+              "column": 41
+            }
+          ],
+          "path": [
+            "enrollments",
+            2,
+            "student",
+            "email"
+          ]
+        }
+      ]
+    }
+  },
+  "restored": {
+    "status": 200,
+    "body": {
+      "data": {
+        "student": {
+          "name": "Daniyar Bekov",
+          "email": null
+        }
+      },
+      "errors": [
+        {
+          "message": "Not allowed to read this field",
+          "locations": [
+            {
+              "line": 1,
+              "column": 26
+            }
+          ],
+          "path": [
+            "student",
+            "email"
+          ]
+        }
+      ]
+    }
+  }
+}

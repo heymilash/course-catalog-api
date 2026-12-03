@@ -1,0 +1,11 @@
+{
+  "with_dal": 307,
+  "without_dal": {
+    "anonymous": 307,
+    "forged_cookie": 200
+  },
+  "restored": 307,
+  "api_log_restored": [
+    "INFO:     127.0.0.1:53586 - \"GET /me HTTP/1.1\" 401 Unauthorized"
+  ]
+}

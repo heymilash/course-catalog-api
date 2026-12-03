@@ -1,0 +1,196 @@
+[
+  {
+    "field": "Query.courses",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "courses": [
+          {
+            "id": "ai-integration"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "field": "Query.course",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "course": null
+      }
+    }
+  },
+  {
+    "field": "Query.me",
+    "status": 200,
+    "result": "Authentication required",
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "message": "Authentication required",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "path": [
+            "me"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "field": "Query.students",
+    "status": 200,
+    "result": "Admin role required",
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "message": "Admin role required",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "field": "Query.student",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "student": null
+      }
+    }
+  },
+  {
+    "field": "Query.enrollments",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "enrollments": [
+          {
+            "id": "1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "field": "Course.enrollments",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "courses": [
+          {
+            "enrollments": [
+              {
+                "id": "2"
+              },
+              {
+                "id": "5"
+              },
+              {
+                "id": "6"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "field": "Student.enrollments",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "student": {
+          "enrollments": [
+            {
+              "id": "1"
+            },
+            {
+              "id": "2"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "field": "Student.email",
+    "status": 200,
+    "result": "Not allowed to read this field",
+    "body": {
+      "data": {
+        "student": {
+          "email": null
+        }
+      },
+      "errors": [
+        {
+          "message": "Not allowed to read this field",
+          "locations": [
+            {
+              "line": 1,
+              "column": 21
+            }
+          ],
+          "path": [
+            "student",
+            "email"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "field": "Mutation.enroll",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "enroll": {
+          "userErrors": [
+            {
+              "code": "COURSE_NOT_FOUND"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "field": "Mutation.likeCourse",
+    "status": 200,
+    "result": "open",
+    "body": {
+      "data": {
+        "likeCourse": {
+          "userErrors": [
+            {
+              "code": "COURSE_NOT_FOUND"
+            }
+          ]
+        }
+      }
+    }
+  }
+]

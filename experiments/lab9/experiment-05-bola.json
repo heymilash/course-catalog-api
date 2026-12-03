@@ -1,0 +1,16 @@
+{
+  "requester": "aigerim@example.com",
+  "status": 201,
+  "body": {
+    "id": 20,
+    "courseId": "web-security",
+    "studentId": 2,
+    "enrolledAt": "2026-12-03T08:51:06.591818+05:00"
+  },
+  "database_rows": [
+    [
+      "Daniyar Bekov",
+      "web-security"
+    ]
+  ]
+}

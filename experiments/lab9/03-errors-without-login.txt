@@ -1,0 +1,6 @@
+ok   email already taken  409  application/problem+json  email-taken
+FAIL already enrolled     401  application/problem+json  about:blank
+FAIL unknown course       401  application/problem+json  about:blank
+FAIL unknown student      401  application/problem+json  about:blank
+ok   name too short       422  application/problem+json  validation-error
+2 of 5 as expected

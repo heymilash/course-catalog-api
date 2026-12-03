@@ -1,85 +1,142 @@
-# Course Catalog API - Lab 8
+# Course Catalog API - Lab 9
 
-FastAPI, SQLAlchemy 2.1, PostgreSQL, Alembic and Strawberry GraphQL: REST and
-GraphQL are two entrances to the same database and application services.
-Advanced Web Technologies, Labs 4-8.
-The final version includes all nine core stages and all three optional bonuses.
+FastAPI, SQLAlchemy, PostgreSQL, Alembic, Strawberry GraphQL and JWT login with
+roles and object/field permissions (Advanced Web Technologies, Labs 4-9).
 
-Backend: [course-catalog-api](https://github.com/heymilash/course-catalog-api).
-Frontend: [course-catalog](https://github.com/heymilash/course-catalog).
-Lab 6 SQL: [course-catalog-db](https://github.com/heymilash/course-catalog-db).
-The `before-lab8` tag and `lab7-defense` branch preserve Lab 7;
-`before-lab7` preserves Lab 5 and `lab4-defense` preserves Lab 4.
-Previous instructions: [Lab 7 README](docs/LAB7_README.md).
-Russian walkthrough: [LAB8_DEFENSE.md](LAB8_DEFENSE.md).
-Requirement-by-requirement verification: [acceptance audit](docs/LAB8_ACCEPTANCE.md).
+[Backend](https://github.com/heymilash/course-catalog-api) ·
+[Frontend](https://github.com/heymilash/course-catalog) ·
+[Lab 6 SQL](https://github.com/heymilash/course-catalog-db).
+Lab 8 is preserved by `before-lab9`, `lab8-defense`, and
+[its archived README](docs/LAB8_README.md). Lab 7 has `lab7-defense`;
+Lab 4 has `lab4-defense`. Main is the mandatory Lab 9 version, with the deliberately
+open spots below. This is a teaching baseline for the final project, not a claim
+that every API operation is secured. Lab 9 optional bonuses are not in main.
+
+Russian instructions: [LAB9_DEFENSE.md](LAB9_DEFENSE.md).
+Criterion audit: [docs/LAB9_ACCEPTANCE.md](docs/LAB9_ACCEPTANCE.md).
 
 ## How to run
 
-Python 3.11+, PostgreSQL 16+, Node.js and npm are required.
-Verified on Windows with Python 3.14.2, PostgreSQL 17.4, SQLAlchemy 2.1.8,
-Strawberry 0.341.3, GraphQL-core 3.3.2 and Next.js 16.3.5.
+Requires Python 3.11+, PostgreSQL 16+ with psql, Node.js/npm.
+Verified: Python 3.14.2, PostgreSQL 17.4, SQLAlchemy 2.1.8, Alembic 1.20.1,
+PyJWT 2.15.1, pwdlib 0.4.2, Strawberry 0.341.3, Next.js 16.3.5.
 
-On an empty PostgreSQL server, run once as its administrator in database `postgres`:
+On an empty PostgreSQL server, once as postgres in database postgres:
 
 ```sql
 CREATE ROLE catalog_app LOGIN PASSWORD 'change-me';
 CREATE DATABASE course_catalog OWNER catalog_app;
 ```
 
-The public classroom password `change-me` is only an example. Real credentials
-belong in ignored local environment files. If this role already exists, reuse it.
+If the role already exists, reuse it. `change-me` and the four demo account
+passwords below are public classroom credentials, not production secrets.
 
-From this backend repository, Windows PowerShell:
+In the backend folder, Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Set DATABASE_URL to your actual server/database in .env.
-python check_db.py
+# Set DATABASE_URL to your PostgreSQL host, port and database in .env.
+# Generate and save a random key without printing it:
+python -c "import secrets; from dotenv import set_key; set_key('.env', 'SECRET_KEY', secrets.token_hex(32))"
 python -m alembic upgrade head
 psql -h localhost -p 5432 -U catalog_app -d course_catalog -v ON_ERROR_STOP=1 -f seed.sql
-python check_models.py
+python seed_users.py
+python check_users.py
 python -m alembic check
 fastapi dev main.py
 ```
 
-On macOS/Linux, activate with `source .venv/bin/activate` and use
-`cp .env.example .env`. The other commands are the same (your system may call
-Python `python3`). Use the same PostgreSQL port and database as DATABASE_URL.
-For an empty database, apply migrations directly: **do not stamp it**.
-The unchanged chain is `base -> 0001 -> 0002`; no Lab 8 schema migration is needed.
-`seed.sql` deletes existing teaching rows and resets identities; it is a deliberate reset.
+The psql database and port must match DATABASE_URL. For macOS/Linux activate
+with `source .venv/bin/activate` and copy with `cp .env.example .env`.
+SECRET_KEY has **no default**, is at least 32 characters, is read from .env or the
+environment and never belongs in Git. .env.example has an empty value and the
+generation command. A missing/short key fails startup. Do not use the example
+placeholder as a key. ACCESS_TOKEN_MINUTES defaults to 15.
 
-Open REST docs at **http://localhost:8000/docs** and GraphiQL at
-**http://localhost:8000/graphql**. GraphiQL is the interactive editor; ordinary
-clients POST a JSON object containing `query` and `variables` to `/graphql`.
-`python print_schema.py` prints the SDL without making an introspection request.
+The chain `0001 -> 0002 -> 0003` builds an empty database; do not stamp an empty
+database. 0003 creates only users, with the expected five constraint names,
+a role CHECK and nullable unique student_id with ON DELETE SET NULL.
+seed_users.py fills it with Argon2id password hashes.
+An account survives deletion of its student profile; it then cannot act as another
+student. `seed.sql` resets **users**, enrollments, students and courses; therefore
+**always run seed_users.py after seed.sql**. It creates four accounts and resets
+their ids. Failed inserts may leave identity gaps.
 
-In another backend terminal, with .venv active:
+| E-mail | Role | Student profile | Public teaching password |
+|---|---|---|---|
+| admin@example.com | admin | none | admin-demo-password |
+| aigerim@example.com | student | 1 | aigerim-demo-pass |
+| daniyar@example.com | student | 2 | daniyar-demo-pass |
+| asel@example.com | student | 3 | asel-demo-password |
+
+User id and student id differ: Aigerim is user **2**, linked to student **1**.
+JWT sub is the **user id**. Neither UserOut nor GraphQL User exposes password_hash.
+Token response names are access_token/token_type (OAuth2), other JSON uses camelCase.
+
+REST docs: http://localhost:8000/docs. Use **Authorize**, enter a demo email in
+username and its password; leave other fields empty. Login is a form, not JSON:
 
 ```powershell
-python try_errors.py
-python try_graphql.py
-python try_n_plus_1.py
-python try_protection.py
-python flood_likes.py
-python measure.py
+curl.exe -i http://localhost:8000/auth/login -d username=aigerim@example.com -d password=aigerim-demo-pass
 ```
 
-Expected: REST 5/5, GraphQL 8/8; nested queries 3 and 3 SQL statements;
-five safe protection errors and permitted introspection; the flood is rejected
-with 0 SQL statements. Measurement needs seed data: student 2 has three enrollments.
-Each script accepts `--base-url http://localhost:8008` for another API port and
-returns a nonzero process status when its checks fail.
+GraphiQL: http://localhost:8000/graphql. Paste a token into its Headers panel
+only locally, and do not put it in screenshots/repository logs:
 
-In the **frontend repository**, `course-catalog`:
+```json
+{"Authorization":"Bearer <access_token>"}
+```
+
+```graphql
+{ me { email role } }
+```
+
+Student Aigerim can read her own email. Another student's name is still public,
+while their protected email is null with an error path:
+
+```graphql
+{ student(id: "2") { name email } }
+```
+
+Expected authenticated response: Daniyar's name, email null,
+`Not allowed to read this field`, path `["student","email"]`.
+Without a token, GraphQL me/students denials are HTTP 200 with errors.
+A supplied invalid token is rejected **before GraphQL**, HTTP 401 Problem Details.
+All 401 responses carry WWW-Authenticate: Bearer; 403 responses do not.
+
+In another backend terminal with .venv active:
+
+```powershell
+python check_users.py
+python try_auth.py
+python try_tokens.py
+python try_timing.py
+python try_access.py
+python try_errors.py
+python try_graphql_access.py
+python try_graphql.py
+python try_n_plus_1.py
+python measure.py
+python scan_routes.py
+python scan_graphql.py
+```
+
+Expected: 4/4, 6/6, 9/9, similar protected timing medians, 14/14, 5/5, 9/9, 8/8;
+N+1 script 4/4 SQL (three data queries plus one user lookup).
+The unchanged anonymous measurement remains REST 5 requests / 2 rounds / 1145 bytes /
+5 SQL, GraphQL 1 / 1 / 339 / 3. Response bytes can vary slightly with timestamps.
+All HTTP scripts accept `--base-url`; they do not print tokens. try_access.py
+clears web-security enrollments between cases: run it on the teaching seed data.
+The two scanners use empty bodies/nonexistent ids and were checked to preserve rows.
+
+In the frontend repository:
 
 ```powershell
 npm ci
-# Create .env.local with the API_URL line below.
+# Create .env.local using the API address below.
 npm run dev
 ```
 
@@ -88,317 +145,202 @@ API_URL=http://localhost:8000
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-API_URL is used by the new server components. NEXT_PUBLIC_API_URL belongs to
-older client components. Local environment files are ignored by Git.
-Open **http://localhost:3000/my-courses-rest** and
-**http://localhost:3000/my-courses**. They show the same name, three course
-titles, credits and levels for student 2. Both use `cache: "no-store"`.
-The REST page runs two independent requests in parallel, then three course
-requests; the GraphQL page makes one POST. Browser Network sees Next.js page/RSC
-requests; the server-to-API calls are in the API log, not browser Fetch/XHR.
-`npm run lint` and `npm run build` pass; both pages have the dynamic `Ж’` marker.
+Open http://localhost:3000/login and /account in Chrome/Edge/Firefox on localhost.
+The login Server Action sends credentials to the API as a form; it stores the JWT
+only in the session cookie, not in localStorage or page props. Flags: HttpOnly,
+Secure, SameSite=Lax, Path=/, Max-Age=900. On a wrong password, the generic message
+appears, email stays and password clears. proxy.ts checks cookie presence; the
+server-only DAL verifies the token via /me next to the data. React cache() only
+deduplicates within the current render/request, not between users.
 
-### Prepared Windows workspace
+Existing Lab 5/8 pages remain; no extra fields have been closed outside this lab's
+permissions matrix. The Lab 8 bonus createStudent mutation was removed from the
+main Lab 9 schema to match the specified 11-field scanner and 16-row report;
+its implementation remains in the before-lab9 snapshot. The Lab 8 shared name
+rule and validation Problem Details handler remain. Thus 422 validation responses
+use application/problem+json here instead of the handout's pre-bonus JSON example;
+try_errors.py verifies the actual validation-error type. Authentication 401/403
+and all required test counts match the assignment.
 
-| Work | Folder | PostgreSQL | API |
+### Prepared local workspace
+
+| Lab | Backend folder | PostgreSQL database | API |
 |---|---|---|---|
-| Lab 6 | course-catalog-db | localhost:5436, course_catalog | SQL / pgAdmin |
-| Preserved Lab 7 | course-catalog-api-lab7 | localhost:5437, course_catalog | 8007 |
-| Lab 8 | course-catalog-api | localhost:5437, **course_catalog_lab8** | **8008** |
+| 6 | course-catalog-db | localhost:5436/course_catalog | SQL / pgAdmin |
+| 7 | course-catalog-api-lab7 | localhost:5437/course_catalog | 8007 |
+| 8 | course-catalog-api-lab8 | localhost:5437/course_catalog_lab8 | 8008 |
+| 9 | course-catalog-api | localhost:5437/course_catalog_lab9 | **8009** |
 
-Lab 8 has a separate database on the prepared Lab 7 PostgreSQL cluster.
-The local .env points to it; the portable .env.example retains 5432/course_catalog.
-Start PostgreSQL and the Lab 8 API from this repository:
+Start the prepared cluster and Lab 9 API from course-catalog-api:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-Lab8.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-Lab9.ps1
 ```
 
-GraphiQL: http://localhost:8008/graphql. REST: http://localhost:8008/docs.
-Leave the server terminal open. `-CheckOnly` checks the connection and Alembic;
-`-Database` opens psql using .env. The helper uses the existing isolated local
-cluster; fresh installations should follow the generic instructions above.
-The frontend .env.local points to http://127.0.0.1:8008 on this computer.
-Do not run Lab 6 schema.sql in either migrated database.
+Open http://localhost:8009/docs or /graphql. The frontend's ignored .env.local
+points to http://127.0.0.1:8009. Leave the server open; run scripts in a second
+terminal with `--base-url http://localhost:8009`. `-CheckOnly` verifies the database
+and Alembic, `-Database` opens psql. Helpers for older labs belong to the preserved
+folders; do not run Lab 6 schema.sql against a migrated database.
 
-### Actual clean-start verification
+The isolated Lab 9 database was backed up outside Git, dropped, recreated and
+initialized with all three migrations, seed.sql and seed_users.py. All scripts
+above passed sequentially, counts are **6/3/6/4**, Alembic head is **0003**, and
+Lab 7/8 databases remain at 0002. Actual output:
+[07-clean-start.txt](experiments/lab9/07-clean-start.txt).
+Next.js lint and build passed; /login and /account are dynamic and Proxy is present.
 
-Only the disposable **course_catalog_lab8** database was backed up, dropped and
-recreated. The migrations ran 0001 then 0002; seed.sql restored 6/3/6; model names
-and Alembic checks passed. All six scripts above and both frontend pages passed.
-Lab 6 and Lab 7 databases were preserved. Actual output:
-[clean-start.txt](experiments/lab8/09-clean-start.txt),
-[comparison JSON](experiments/lab8/09-clean-comparison.json).
-The final clean-start check includes all bonuses; the earlier core-only result is
-retained as [09-core-clean-start.txt](experiments/lab8/09-core-clean-start.txt).
-HTTP rendering and server logs were checked. Automated visual browser review
-was unavailable because the Windows browser tool could not determine the URL.
+Real HTTP submissions of the rendered Server Action forms verified the wrong
+password, preserved email, cleared password, successful login, actual Set-Cookie
+flags, account rendering without JWT/hash in HTML, logout cookie expiry and forged
+cookie rejection. [Evidence](experiments/lab9/05-frontend-server-actions.json).
+The browser connector was unavailable; visual DevTools/document.cookie inspection
+has **not** been claimed. In DevTools the session cookie must have the flags above;
+`document.cookie` must not contain session (an unrelated language cookie may appear).
 
-## What changed in the API
+## Access matrix
 
-- `services.py` owns enrollment, student creation, atomic likes and the four
-  named constraint errors. It raises ServiceError(code, message) without any
-  HTTP or GraphQL dependencies. There is no HTTPException or IntegrityError in main.py.
-- `problem.py` translates service codes to RFC 9457 responses:
-  `application/problem+json`, with type, title, status, detail and instance.
-  Unknown routes and wrong methods use about:blank; the 405 Allow header survives.
-  The core version kept FastAPI's JSON 422 response; bonus 1 converts validation
-  errors to Problem Details too in the final version.
-- `/graphql` has Course, Student and Enrollment types; courses, course,
-  students, student and enrollments queries. Nested fields return only requested data.
-  IDs serialize as strings; Python names are converted to camelCase.
-  `course` and `student` can return null for missing objects.
-- `enroll(input: EnrollInput!)` and `likeCourse(id: ID!)` use the same services
-  as REST. The like signature follows the detailed skeleton in step 4.
-  Bonus 2 adds createStudent(input: CreateStudentInput!) with the same payload
-  convention. Expected failures are in payload.userErrors (code/message), with the object null.
-  Unexpected failures and query mistakes are in top-level errors.
-- The SQL session and all four DataLoaders are created per request in Context.
-  Batch functions group by key value and return one element per requested key,
-  in that order: None or [] for a missing key. Related IDs are strawberry.Private
-  and absent from Enrollment's public SDL. Successful writes clear relevant caches.
-- X-SQL-Queries counts cursor executions for one HTTP request. A mutable
-  ContextVar box is shared by that request's tasks/threads, not other requests.
-  A cached SQLAlchemy statement is still a database call; this is not a result cache.
-- Protection: depth <= 5; <= 10 aliases; list limit 1..100; numeric student IDs
-  parsed before queries. Unexpected exception text becomes `Unexpected error.`;
-  expected GraphQLError messages and schema validation hints remain visible.
-  `GRAPHQL_INTROSPECTION=true` is the default. Set false and restart to reject
-  introspection; GraphiQL documentation/autocomplete then cannot inspect the schema.
-  This is not authentication, authorization, a rate limiter or a complete query-cost limit.
-- GET /students/{student_id} returns a student or a Problem Details 404;
-  GET /students/{student_id}/enrollments filters the reusable JOIN query.
-  A missing student's enrollment list is empty; fetching the missing student is 404.
-  Existing REST course filters, pagination, likes, JOIN lists and statistics remain.
+Actual `try_access.py`: **14 of 14 as expected**. Admin has no student profile,
+so its "enroll yourself" cell is not applicable. Role is loaded from users on
+each authenticated request, never trusted from a token claim.
 
-| Event | REST | GraphQL |
+| Request | Anonymous | Student | Administrator |
+|---|---:|---:|---:|
+| GET /courses | 200 | 200 | 200 |
+| GET /me | 401 | 200 | 200 |
+| GET /enrollments | 401 | 403 | 200 |
+| POST /enrollments, yourself | 401 | 201 | - |
+| POST /enrollments, another student | 401 | 403 | 201 |
+
+POST owner checks compare user.student_id with the requested studentId, not user.id.
+Anonymous is stopped before the route, wrong role/owner gets 403, and an admin
+may enroll anyone. Known domain errors still come from shared services.
+
+## Open spots
+
+Exactly **16 rows** from the scanners: 8 REST and 8 GraphQL entries are open
+without a token. A 404 for id 0 or a 422 for an empty body is **not** proof of auth;
+it means the request reached lookup/validation. These spots are deliberately not
+closed in this lab, as required; the final project must enforce its full matrix.
+Proofs: [REST](experiments/lab9/07-rest-scanner.json),
+[GraphQL](experiments/lab9/07-graphql-scanner.json).
+
+| Route or field | Verdict | How to close it |
 |---|---|---|
-| Duplicate email | 409, email-taken | Service code EMAIL_TAKEN (createStudent bonus) |
-| Duplicate enrollment | 409, already-enrolled | 200, userErrors ALREADY_ENROLLED |
-| Missing course/student on enrollment | 404, course-not-found / student-not-found | 200, userErrors COURSE_NOT_FOUND / STUDENT_NOT_FOUND |
-| Bad field/argument in query | 404 unknown URL; 422 invalid REST parameter | 200, data null and top-level errors |
-| Mutation via GET | Not applicable to REST mutation routes | 400 plain text; no write |
+| GET / | By design: minimal health response | Keep public; avoid internal diagnostics |
+| GET /courses | By design: public catalog | Keep public with bounded pagination |
+| GET /courses/{id} | By design: public course details | Keep public; return no personal data |
+| POST /courses/{id}/like | Hole: anonymous caller inflates likes | CurrentUser, one stored like per user and rate limits |
+| POST /students | Hole: anonymous creation of arbitrary student profiles | Explicit registration flow or admin-only profile creation, validation and quotas |
+| GET /students/{id} | Hole: anonymous reads profile and email | CurrentUser plus self/admin check; whitelist public fields separately |
+| GET /students/{id}/enrollments | Hole: anonymous reads another student's course list | Self/admin check using authenticated student link |
+| GET /stats/courses | By design: only aggregate course counts here | Keep aggregates public if policy permits; otherwise admin |
+| GraphQL courses | By design: public catalog | Keep public with query protections |
+| GraphQL course | By design: public course details | Keep public and exclude personal fields |
+| GraphQL student | Hole: name/relations public though email is protected | Self/admin on private profile/relations, or separate public type |
+| GraphQL enrollments | Hole: anonymous sees all enrollment relations | Admin permission or owner-filtered resolver |
+| GraphQL Course.enrollments | Hole: anonymous enumerates students enrolled in a course | Field-level admin/self policy; separate aggregate counts |
+| GraphQL Student.enrollments | Hole: anonymous reads a student's course list | Self/admin permission on the relation field |
+| GraphQL enroll | Hole: anonymous enrolls anyone although equivalent REST action is protected | Shared authorization policy and current-user-derived owner, for both entrances |
+| GraphQL likeCourse | Hole: anonymous inflates likes | Shared authenticated like policy and per-user uniqueness/rate limit |
 
-GraphQL's HTTP 200 alone is insufficient: gql checks response.ok **and** body.errors.
-GET mutations and malformed protocol requests can return real HTTP 400 responses.
-An oversized numeric ID deliberately reaches PostgreSQL in the required masking
-experiment; the client gets only `Unexpected error.`, and the full traceback is
-available to the developer. GraphQL resolvers use the lab's synchronous SQLAlchemy
-session; slow SQL can block the worker event loop (see optional blocking experiment).
+Student profiles and course lists should normally be self/admin, while the public
+catalog can remain anonymous. Closing only REST leaves GraphQL's equivalent
+operation open. A future default-closed router prevents forgotten REST checks;
+GraphQL still needs equivalent permissions on operations, objects and fields.
 
-## Example queries
+## Threat table
 
-In GraphiQL, use the editor for queries and its Variables panel for JSON values.
-The My courses query uses `level`, because this database has no instructor field.
-
-```graphql
-query MyCourses($id: ID!) {
-  student(id: $id) {
-    name
-    enrollments { id course { title credits level } }
-  }
-}
-```
-
-```json
-{"id": "2"}
-```
-
-The query returns Daniyar Bekov and three courses: Modern Frontend (5 credits,
-intermediate), Backend Foundations (5, intermediate), AI/LLM Integration (5, beginner).
-
-```graphql
-mutation Enroll($input: EnrollInput!) {
-  enroll(input: $input) {
-    enrollment { id enrolledAt course { title } }
-    userErrors { code message }
-  }
-}
-```
-
-```json
-{"input": {"courseId": "web-security", "studentId": "3"}}
-```
-
-First execution creates an enrollment (the generated id and time vary):
-
-```json
-{"data":{"enroll":{"enrollment":{"id":"10","enrolledAt":"2026-11-26T08:00:00+05:00","course":{"title":"Web Security Essentials"}},"userErrors":[]}}}
-```
-
-This is an illustrative response shape; the actual recorded success is in
-[04-successful-mutations.json](experiments/lab8/04-successful-mutations.json).
-Repeating the mutation gives the following expected rule error:
-
-```json
-{"data":{"enroll":{"enrollment":null,"userErrors":[{"code":"ALREADY_ENROLLED","message":"Student is already enrolled in this course"}]}}}
-```
-
-```graphql
-mutation {
-  likeCourse(id: "api-design") {
-    course { id likes }
-    userErrors { code message }
-  }
-}
-```
-
-Reset seed data before reproducing the comparison and N+1 measurements. Do not
-expect generated identities to be gap-free after failed/rolled-back inserts.
-
-## REST vs GraphQL comparison
-
-Student 2 on clean 6/3/6 seed data, measured locally on 2026-11-26.
-Bytes are sums of UTF-8 response bodies, without HTTP headers, compression or TLS.
-They are observations, not a claim about every possible REST or GraphQL design.
-
-| Criterion | REST | GraphQL | Source |
+| Where | What can break | How covered here | How checked |
 |---|---|---|---|
-| Requests and rounds per screen | 5 requests, 2 rounds | 1 request, 1 round | measure.py |
-| Bytes in responses | 1145 | 339 | 09-clean-comparison.json |
-| SQL queries per screen | 5 | 3 | measure.py, X-SQL-Queries |
-| SQL growth with more students | Each known-shape JOIN endpoint remains 1 SQL; screen calls grow with course count | Before loaders: 7/7 (3 students), 27/24 (20 students); after: 3/3 in both | Experiments 4-5, try_n_plus_1.py |
-| Error in query text | HTTP 404 / 422 | HTTP 200 with errors; client must inspect body | Experiments 1, 8 |
-| Repeated enrollment | HTTP 409, application/problem+json | HTTP 200, data.enroll.userErrors | Steps 1, 4 |
-| HTTP cache | GET resources can use ordinary HTTP cache semantics if configured | POST is not ordinarily cached by shared caches; persisted GET queries can be cached if configured | Conceptual; not measured; both personal pages use no-store |
-| Expensive-query protection | Fixed query shape; bounded page_size | Depth 5, aliases 10, bounded limit, parsed IDs, masking; introspection switch | Experiments 6, 7 |
+| Login form | Registered-email enumeration, brute force | Same 401 text/challenge; Argon2id verification even for unknown user using DUMMY_HASH; no attempt limiter yet | try_auth 6/6; experiment 2: protected 73.44/73.81 ms, unprotected 4.68/74.16 ms |
+| Passwords and key | Password-table leak or predictable signing key | Argon2id m=65536,t=3,p=4; salted hashes; SECRET_KEY required, >=32 characters, random and ignored by Git | check_users 4/4; experiment 1 missing/short startup failures and different salts; one hash 74.84 ms |
+| Token and role | Forged/expired/wrong-issuer token; stale privileges | HS256 server-side allowlist, required exp/sub/iss, issuer, numeric subject, DB user lookup; role read per request | try_tokens 9/9; experiment 3 unsafe decoder 3/9; experiment 4 same token 200/403/200 or 403/200/403 |
+| Object permissions | BOLA, missed routes, alternate GraphQL paths | REST CurrentUser/AdminUser and owner check; email permission on Student type field; other holes reported above | Access 14/14; experiment 5 without owner 13/14; GraphQL 9/9; experiment 6 path-only/non-null both 7/9; scanners |
+| Cookie and Next.js | Token read by JS, CSRF, forged cookie, proxy-only checks | HttpOnly/Secure/Lax/Path=/, 900 seconds; Server Actions; proxy presence check plus server-only verifySession using API /me | Actual Server Action HTTP check and Set-Cookie flags; experiment 7 forged cookie blocked, without DAL opened 200; visual browser check pending |
+| Logout and lifetime | Copied token still valid after browser logout | Cookie deleted; 15-minute expiry; no immediate per-token revocation | Experiment 8: account redirects after logout, copied token still gets /me 200 |
 
-**Conclusion.** REST is suitable for simple resource reads and writes and existing
-clients; it gives direct HTTP status semantics. For the nested My courses screen,
-GraphQL reduced 5 requests to 1, 2 rounds to 1 and 1145 bytes to 339.
-DataLoaders reduced SQL growth from 27/24 to 3/3 at 20 students.
-This benefit requires batching, argument/query protections and correct client
-error handling; another purpose-built REST endpoint could also combine data.
+**Deliberately not closed: login attempts.** I would use an atomic shared Redis
+counter with TTL and rate limits combining IP/account/global budgets, not a dict
+inside one process: several workers would each have a separate allowance. This
+adds storage, operations, latency and failure policy. A hard limit on email alone
+lets an attacker lock out a victim by submitting their email repeatedly. A DB
+counter is another option but creates writes/contention on the main database.
+
+**Deliberately not closed: token revocation after logout.** For this project I
+would choose token_version: /me already reads users, so comparing a version adds
+no extra SELECT, but needs a migration, a ver claim and a write on logout-all.
+It invalidates all a user's devices rather than one token separately; selective
+revocation needs jti/session storage with cleanup and a lookup. Short access-token
+lifetime plus stored/rotated refresh tokens is another design with more state.
+The current Log out guarantees cookie removal in this browser, **not** revocation
+of copied JWT strings. Signature verification is stateless; our application still
+loads the user/role once per authenticated request.
 
 ## Experiment log
 
-Every row was executed, not copied from the expected output. Temporary changes
-were restored; dangerous queries were run only against the local Lab 8 database.
-Proofs are under [experiments/lab8](experiments/lab8).
+All eight experiments were actually run against isolated Lab 9 data. Every
+temporary unsafe source edit was restored; no valid JWT or signing key is in
+these logs. Results: [experiments/lab9](experiments/lab9).
 
-| # | Experiment | What I saw | Cause | How I fixed it |
+| # | Experiment | What I saw | Cause | How fixed/restored |
 |---|---|---|---|---|
-| 1 | `titel`, then snake_case `is_elective` | HTTP 200, data null, validation errors with Did you mean; REST missing course was 404 | Query checked against camelCase schema before execution | Restored title/isElective; [JSON](experiments/lab8/experiment-01-query-errors.json) |
-| 2 | Removed nullable course return annotation | Missing course nulled all data; alias b error erased successful alias a too | Non-null failure propagates to nearest nullable parent | Restored CourseType or None; a survives, b null; [JSON](experiments/lab8/experiment-02-null-propagation.json) |
-| 3 | Sent a mutation via GET | 400 plain text, likes unchanged | GET must be safe; mutations require POST | Sent mutation through POST; [JSON](experiments/lab8/experiment-03-get-mutation.json) |
-| 4 | Increased 3 students to 20 | Before loaders: 7/7 SQL -> 27/24; after loaders: 3/3 at both sizes | Lazy relationships query per parent; identity map only reuses already-loaded objects | Per-request DataLoaders; reset seed after; [before 3](experiments/lab8/experiment-04-before-3.txt), [before 20](experiments/lab8/experiment-04-before-20.txt), [after 20](experiments/lab8/06-after-loaders-20.txt) |
-| 5 | Returned descending raw batch rows | WrongNumberOfResultsReturned (3 keys, 6 rows); another query silently assigned wrong courses to 4 of 6 enrollments | DataLoader distributes by position, not key value | Restored grouping and key-ordered result; [JSON](experiments/lab8/experiment-05-broken-loader.json) |
-| 6 | Six dangerous queries and a 12-like mutation, before/after protection | Before: depth/aliases executed, internal SQL leaked; likes 11 -> 23, 24 SQL. After: five safe errors; flood rejected, 0 SQL, likes unchanged | Query shape and arguments were unbounded; original exceptions were exposed | Added limits, checks, masking; [before](experiments/lab8/experiment-06-unprotected.txt), [after](experiments/lab8/experiment-06-protected.txt), [flood](experiments/lab8/experiment-06-flood-after.txt) |
-| 7 | Disabled introspection and tried a misspelled field | __schema rejected; ordinary queries and 8/8 checks still worked; typo still disclosed field-name hints | Introspection controls schema discovery, not access to fields/data | Restored true and restarted; [JSON](experiments/lab8/experiment-07-introspection-off.json) |
-| 8 | Typo in page query; removed errors check; stopped API | Three HTTP 500 pages: GraphQLRequestError naming titel; TypeError destructuring null; TypeError fetch failed | GraphQL error vs discarded error vs no network response | Restored query and errors check, restarted API; page 200 again; [JSON/log](experiments/lab8/experiment-08-client-errors.json) |
+| 1 | Missing/short key; same password hashed twice | Settings refused both; Argon2id v19, 64 MiB/3 passes/4 threads, 74.84 ms; two distinct salts, both verify, wrong password fails | No insecure fallback; fresh salt per hash | Restored random key; [proof](experiments/lab9/experiment-01-key-and-hash.json) |
+| 2 | Login timing with/without DUMMY_HASH | Protected 73.44/73.81 ms; unprotected 4.68/74.16 ms, 15.8 times difference; restored medians close again | Early return skips expensive verification for unknown email | Restored always-verify logic; [protected](experiments/lab9/experiment-02-protected.json), [unprotected](experiments/lab9/experiment-02-unprotected.json), [restored](experiments/lab9/experiment-02-restored.json) |
+| 3 | Nine token cases; verification disabled | 9/9 normally, 3/9 unsafe; edited/unsigned token became admin@example.com | Decoder without verification trusts attacker claims and drops expiry/issuer checks | Restored algorithms/issuer/require and signature verification, 9/9; [unsafe run](experiments/lab9/experiment-03-verification-off.txt) |
+| 4 | Role changes with same token | Admin 200 -> 403 -> 200; student 403 -> 200 -> 403 | Role fetched from DB on each request, absent from JWT | Restored both roles; [proof](experiments/lab9/experiment-04-live-roles.json) |
+| 5 | Removed REST owner check | Access matrix 13/14; Aigerim created a web-security enrollment for Daniyar (201), confirmed by SQL | Authentication alone does not authorize another student's object | Deleted test row, restored owner check; 14/14; [BOLA](experiments/lab9/experiment-05-bola.json) |
+| 6 | Closed root path only; then protected non-null email | Both broken variants 7/9; other paths leaked email, then denial nulled whole student/list | Type reachable by multiple paths; non-null error propagation | Restored nullable field permission; 9/9; [raw results](experiments/lab9/experiment-06-field-and-null.json) |
+| 7 | Forged session cookie; removed DAL | With DAL no-cookie/forged both 307; proxy-only forged cookie opened secret test page (200) | Cookie existence is not token authenticity | Restored verifySession; forged cookie 307, API /me 401; [proof](experiments/lab9/experiment-07-forged-cookie.json) |
+| 8 | Logout then reused copied JWT | Logout expired cookie and account redirected, copied token still returned /me 200 | No token revocation state; exp remains valid up to 15 minutes | Left required short-lived core behavior and documented revocation proposal; [proof](experiments/lab9/experiment-08-logout-token.json) |
 
-For experiment 4, the two formulas are `1 + N students + distinct courses`
-(1+3+3, 1+20+6), and `1 + distinct courses + distinct students`
-(1+3+3, 1+6+17). The second list defaults to 20 enrollments, not all 23.
-One POST and a quick-looking editor do not reveal the extra database work.
-SQL logs: [before](experiments/lab8/experiment-04-before-sql.txt),
-[after](experiments/lab8/06-after-loaders-sql.txt).
+The readable JWT experiment decoded only header/payload without a key: alg HS256,
+typ JWT, sub/iss/iat/exp, with exp-iat=900 and signature length 43 base64url chars.
+This is signing, not encryption; never put passwords/private secrets in claims.
+[Recorded metadata, token omitted](experiments/lab9/02-readable-claims.json).
 
-In experiment 5, returning the wrong length fails loudly; returning the wrong
-order can silently attach another course to an enrollment, which is more dangerous.
+Experiment 1: plain SHA-256 is too fast and not memory-hard for stored passwords;
+Argon2id deliberately makes each guess expensive. Salt/parameters are embedded in
+the stored hash, so no separate salt column is needed. No default key means a
+deployment cannot silently share an attacker-known "secret".
 
-Experiment 6 exposed table/column names, SQL, parameter values and driver exception
-classes for invalid limits/oversized IDs; a nonnumeric ID revealed Python's int()
-conversion. Clear checks help clients correct inputs; masking alone would hide
-even foreseeable mistakes behind Unexpected error. A depth limit of 2 would break
-the legitimate MyCourses query (student -> enrollments -> course has depth 3).
-Depth 4 and 5 queries were also tested successfully, and bad limits were rejected
-before SQL. Alias limiting is not rate limiting; production needs per-client
-limits and authorization as well.
+Experiment 3: signature verification is foundational because otherwise anyone
+can replace sub with the admin id. In the unsafe run, expiry, other-key, issuer,
+missing-exp, edited-payload and none-alg cases became accepted; only int conversion
+and absent-user lookup still stopped their two cases. Numeric subjects outside
+the PostgreSQL bigint range are also rejected before a lookup.
 
-In experiment 7, disabling introspection did not remove validation suggestions.
-It cannot replace permissions. In experiment 8, checking only response.ok was
-insufficient because the API returned HTTP 200 with errors and data null.
+Experiment 4 costs one user SELECT per authenticated request. For infrequent
+privilege changes, short-lived role claims can trade immediate revocation for less
+lookup traffic; for sensitive operations I would favor current server-side rights.
+Experiment 5 differed from token forgery: the identity was genuine, but permission
+on the target object was missing. Request audit logs with authenticated user id
+would help attribute the change; enrollments itself has no created_by field.
+
+Experiment 6: protection sits on the **type's field**, not just the root path.
+Without nullable email, a denial nulled student and lost its permitted name; through
+non-null enrollment.student it propagated to the entire response.
+Experiment 7 proves the DAL belongs next to any private data/page/Server Action,
+not only in a shared layout or proxy. HttpOnly prevents reading the token through
+document.cookie, while localStorage would expose it to injected JavaScript;
+HttpOnly does not by itself stop an injected script sending authenticated actions.
 
 ## Decisions
 
-1. **One rules layer.** Enrollment, student creation, atomic likes and constraint
-   translation are in services.py so transports cannot drift into different
-   business rules. REST maps one code to a status and Problem Details; GraphQL
-   maps the same code to userErrors. Unknown failures stay visible to developers.
-2. **Per-request loaders and key matching.** Global loaders would cache stale
-   objects across requests and could mix users' data. Batch results must be matched
-   by key value, with placeholders for missing keys, because SQL row order is not
-   input key order; experiment 5 showed both loud and silent failures. Session and
-   loaders close/disappear with the request; mutations invalidate affected caches.
-3. **Two protection layers.** check_limit and parse_id give actionable messages
-   for expected bad arguments without unnecessary database work. MaskErrors hides
-   unforeseen exceptions such as bigint overflow while logging their cause;
-   replacing every error with a generic message would prevent clients fixing
-   ordinary input mistakes. Depth/alias validators reject oversized shapes before SQL.
+1. **Current role from the database.** JWT identifies a user, not their current
+   permissions. One user SELECT per authenticated request buys immediate role
+   changes and deleted-user rejection; experiment 4 worked without issuing a new
+   token. A role embedded in a token would remain stale until expiry or revocation.
+2. **Nullable permission on the type field.** Student can be reached from students,
+   student(id) or enrollments. A field permission covers every path, and nullable
+   email preserves allowed fields while reporting the refusal and its path.
+   Experiment 6 demonstrated both a leak from path-only protection and destructive
+   null propagation from non-null protection.
+3. **Proxy plus DAL.** proxy.ts cheaply redirects missing-cookie requests, but any
+   made-up cookie passes that check. verifySession submits the token to the API
+   and verifies it next to the protected data; the forged cookie in experiment 7
+   then fails. Authorization is enforced at the API too, not trusted to navigation.
 
-References: [Strawberry FastAPI integration](https://strawberry.rocks/docs/integrations/fastapi),
-[DataLoaders](https://strawberry.rocks/docs/guides/dataloaders),
-[Next.js fetch](https://nextjs.org/docs/app/api-reference/functions/fetch).
-
-
-## Bonus
-
-### 1. Validation errors as Problem Details
-
-Implemented after the core README commit. RequestValidationError supplies
-`exc.errors()`; the handler keeps only the location, field path and message.
-All REST validation errors now use application/problem+json, status 422,
-type `validation-error`, and an `errors` list with `in`, `field`, `detail`.
-`errors` is an RFC 9457 extension, not one of its standard members.
-With name N and email bad, both issues arrive together; no raw exception object
-is serialized. Query validation such as page=0 uses the same format.
-The core 422 JSON gap described above is therefore closed in the final version.
-try_errors.py still passes 5/5 and now checks validation-error for the fifth case.
-Proofs: [before](experiments/lab8/bonus-01-before.json),
-[after](experiments/lab8/bonus-01-after.json).
-
-### 2. createStudent and the shared name rule
-
-Before the change, REST accepted two spaces as a student name (201): Pydantic's
-minimum length and the database CHECK both count the spaces. The shared service
-now rejects `len(name.strip()) < 2` with INVALID_NAME before any INSERT.
-REST translates that to 422, type invalid-name; GraphQL createStudent returns
-student null and userErrors INVALID_NAME. Names are checked, not silently trimmed.
-
-```graphql
-mutation CreateStudent($input: CreateStudentInput!) {
-  createStudent(input: $input) {
-    student { id name }
-    userErrors { code message }
-  }
-}
-```
-
-```json
-{"input":{"name":"Nurlan Abenov","email":"nurlan@example.com"}}
-```
-
-Executed the three prescribed cases: name N -> INVALID_NAME; existing email ->
-EMAIL_TAKEN; valid new student -> object and empty userErrors. The original 8/8
-GraphQL checks still passed. Temporarily removing INVALID_NAME from REST's PROBLEMS
-caused REST 500 / KeyError while GraphQL still returned the expected userError.
-The mapping was restored and seed data reloaded. When adding a service error,
-also add its REST status/type/title mapping; GraphQL's generic conversion already
-uses its code/message. Email format remains Pydantic validation on REST; this
-bonus adds the specified shared name rule and does not claim GraphQL email validation.
-Proofs: [before](experiments/lab8/bonus-02-before.json),
-[after and missing-map test](experiments/lab8/bonus-02-after.json).
-
-### 3. Four simultaneous slow requests
-
-A separate temporary application used SELECT pg_sleep(0.5), per-request sessions
-and an otherwise identical query in each variant. One warm-up per variant was
-excluded from the timed four-request batch. Actual local timings:
-
-| Four requests | Total seconds |
-|---|---:|
-| REST def route | 0.693 |
-| GraphQL synchronous resolver | 2.062 |
-| GraphQL async resolver + run_in_threadpool | 0.529 |
-
-FastAPI dispatches a def route to worker threads, so database waits overlap.
-Strawberry executes a synchronous resolver on its event-loop thread, so the four
-waits queue up. `return await run_in_threadpool(pause, info.context.db)` moves the
-blocking call off that thread. Our ordinary queries take milliseconds, but slow
-SQL, larger data or slow external calls would stall other requests.
-One SQLAlchemy Session must not be shared by concurrently executing fields;
-threadpool offloading with a shared session is not a general concurrency solution.
-The experimental server on 8009 was stopped and did not change the product API.
-The two temporary Python files remain outside the repositories as permitted
-by the task. [Actual results](experiments/lab8/bonus-03-blocking.json).
+Technical references: [PyJWT verification](https://pyjwt.readthedocs.io/en/latest/usage.html),
+[Next.js authentication](https://nextjs.org/docs/app/guides/authentication),
+[Next.js cookies](https://nextjs.org/docs/app/api-reference/functions/cookies).

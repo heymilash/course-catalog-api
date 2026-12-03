@@ -1,0 +1,22 @@
+route                                       anonymous   student     admin
+GET /                                       200         200         200
+GET /me                                     401         200         200
+GET /courses                                200         200         200
+GET /courses/{course_id}                    404         404         404
+POST /courses/{course_id}/like              404         404         404
+POST /students                              422         422         422
+GET /enrollments                            401         403         200
+POST /enrollments                           401         422         422
+GET /students/{student_id}                  404         404         404
+GET /students/{student_id}/enrollments      200         200         200
+GET /stats/courses                          200         200         200
+
+open without a token:
+  GET /
+  GET /courses
+  GET /courses/{course_id}
+  POST /courses/{course_id}/like
+  POST /students
+  GET /students/{student_id}
+  GET /students/{student_id}/enrollments
+  GET /stats/courses

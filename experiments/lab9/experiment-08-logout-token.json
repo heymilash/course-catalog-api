@@ -1,0 +1,8 @@
+{
+  "case": "logout Server Action",
+  "status": 303,
+  "session_deleted": true,
+  "account_after_logout": 307,
+  "copied_token_me_status": 200,
+  "jwt_not_revoked": true
+}
