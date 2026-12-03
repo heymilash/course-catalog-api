@@ -14,14 +14,14 @@ if __name__ == "__main__":
         def me(token=None):
             return client.get("/me", headers={"Authorization": f"Bearer {token}"} if token else {})
 
-        good = login("aigerim@example.com", "aigerim-demo-pass")
+        good = login("milana@example.com", "milana")
         assert good.status_code == 200 and set(good.json()) == {"access_token", "token_type"}
         cases = [
             ("login: right password", good, 200, "bearer"),
-            ("login: wrong password", login("aigerim@example.com", "wrong-password-123"), 401, "Incorrect email or password"),
+            ("login: wrong password", login("milana@example.com", "wrong-password-123"), 401, "Incorrect email or password"),
             ("login: unknown email", login("nobody@example.com", "wrong-password-123"), 401, "Incorrect email or password"),
             ("/me without token", me(), 401, "Not authenticated"),
-            ("/me with token", me(good.json()["access_token"]), 200, "aigerim@example.com"),
+            ("/me with token", me(good.json()["access_token"]), 200, "milana@example.com"),
             ("/me garbage token", me("abc.def.ghi"), 401, "Invalid or expired token"),
         ]
     passed = 0

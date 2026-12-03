@@ -34,13 +34,13 @@ if __name__ == "__main__":
             response.raise_for_status()
             return response.json()["access_token"]
 
-        student = login("aigerim@example.com", "aigerim-demo-pass")
+        student = login("milana@example.com", "milana")
         admin = login("admin@example.com", "admin-demo-password")
         me = "{ me { email role } }"
         student2 = '{ student(id:"2") { name email } }'
         cases = [
             ("me, no token", me, None, first_error, "Authentication required"),
-            ("me, student", me, student, lambda r: " ".join(r.json()["data"]["me"].values()), "aigerim@example.com student"),
+            ("me, student", me, student, lambda r: " ".join(r.json()["data"]["me"].values()), "milana@example.com student"),
             ("students, student", "{ students { name } }", student, first_error, "Admin role required"),
             ("students, admin", "{ students { name } }", admin, lambda r: str(len(r.json()["data"]["students"])), "3"),
             ("student(2).email, student", student2, student, name_and_email, "Daniyar Bekov, email None"),

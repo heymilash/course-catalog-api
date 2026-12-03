@@ -20,7 +20,7 @@ if __name__ == "__main__":
             response.raise_for_status()
             return response.json()["access_token"]
 
-        roles = {"anonymous": None, "student": login("aigerim@example.com", "aigerim-demo-pass"),
+        roles = {"anonymous": None, "student": login("milana@example.com", "milana"),
                  "admin": login("admin@example.com", "admin-demo-password")}
         response = client.get("/openapi.json")
         response.raise_for_status()

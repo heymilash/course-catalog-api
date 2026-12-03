@@ -7,7 +7,7 @@ from security import password_hash
 
 USERS = [
     ("admin@example.com", "admin", None, "admin-demo-password"),
-    ("aigerim@example.com", "student", 1, "aigerim-demo-pass"),
+    ("milana@example.com", "student", 1, "milana"),
     ("daniyar@example.com", "student", 2, "daniyar-demo-pass"),
     ("asel@example.com", "student", 3, "asel-demo-password"),
 ]

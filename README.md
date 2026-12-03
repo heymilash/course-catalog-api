@@ -68,11 +68,13 @@ their ids. Failed inserts may leave identity gaps.
 | E-mail | Role | Student profile | Public teaching password |
 |---|---|---|---|
 | admin@example.com | admin | none | admin-demo-password |
-| aigerim@example.com | student | 1 | aigerim-demo-pass |
+| milana@example.com | student | 1 | milana |
 | daniyar@example.com | student | 2 | daniyar-demo-pass |
 | asel@example.com | student | 3 | asel-demo-password |
 
-User id and student id differ: Aigerim is user **2**, linked to student **1**.
+User id and student id differ: Milana is user **2**, linked to student **1**.
+The login account was renamed at the user's request; the original student 1
+profile (Aigerim) and historical experiment logs remain unchanged.
 JWT sub is the **user id**. Neither UserOut nor GraphQL User exposes password_hash.
 Token response names are access_token/token_type (OAuth2), other JSON uses camelCase.
 
@@ -80,7 +82,7 @@ REST docs: http://localhost:8000/docs. Use **Authorize**, enter a demo email in
 username and its password; leave other fields empty. Login is a form, not JSON:
 
 ```powershell
-curl.exe -i http://localhost:8000/auth/login -d username=aigerim@example.com -d password=aigerim-demo-pass
+curl.exe -i http://localhost:8000/auth/login -d username=milana@example.com -d password=milana
 ```
 
 GraphiQL: http://localhost:8000/graphql. Paste a token into its Headers panel
@@ -94,7 +96,7 @@ only locally, and do not put it in screenshots/repository logs:
 { me { email role } }
 ```
 
-Student Aigerim can read her own email. Another student's name is still public,
+The student account Milana can read its linked profile's email. Another student's name is still public,
 while their protected email is null with an error path:
 
 ```graphql

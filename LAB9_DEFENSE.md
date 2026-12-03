@@ -26,7 +26,7 @@ npm run dev
 | Кто | E-mail | Пароль |
 |---|---|---|
 | Администратор | admin@example.com | admin-demo-password |
-| Айгерим, студент 1 | aigerim@example.com | aigerim-demo-pass |
+| Милана, профиль студента 1 | milana@example.com | milana |
 | Данияр, студент 2 | daniyar@example.com | daniyar-demo-pass |
 | Асель, студент 3 | asel@example.com | asel-demo-password |
 
@@ -59,7 +59,7 @@ python try_n_plus_1.py --base-url http://localhost:8009
 {"Authorization":"Bearer <access_token>"}
 ```
 
-Проверка под Айгерим:
+Проверка под Миланой:
 
 ```graphql
 {
@@ -78,7 +78,7 @@ student/email. Это ожидаемый отказ. Удали заголово
 - **401** — нет подходящей аутентификации; **403** — вошла, но нет права;
   **200** — успешное чтение; **201** — объект создан. GraphQL может вернуть
   HTTP 200 вместе с `errors`: смотри тело ответа.
-- **User и Student разные сущности.** У Айгерим user id = 2, student id = 1.
+- **User и Student разные сущности.** У Миланы user id = 2, student id = 1.
   В JWT sub хранится user id, проверка владельца сравнивает student_id.
 - **JWT подписан, а не зашифрован.** Payload читается без ключа; подделать
   действительную подпись без ключа нельзя. Пароль и роль в токен не кладём.
@@ -102,7 +102,7 @@ HTTP-проверки реальных Server Actions, cookie и редирек�
 показ перед защитой:
 
 1. Открой /login. Неверный пароль → общее сообщение, e-mail остаётся, пароль пуст.
-2. Войди Айгерим → /account показывает её e-mail и student.
+2. Войди Миланой → /account показывает её e-mail и student.
 3. DevTools через Ctrl+Shift+I → Application → Cookies → localhost:3000 → session.
    Покажи HttpOnly, Secure, SameSite=Lax и время истечения через 15 минут.
 4. Console: `document.cookie`. В результате не должно быть **session**;

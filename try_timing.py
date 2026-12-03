@@ -16,7 +16,7 @@ if __name__ == "__main__":
     samples = {"unknown email": [], "known email": []}
     with httpx.Client(base_url=args.base_url, timeout=15, trust_env=False) as client:
         for _ in range(args.rounds):
-            for title, email in [("unknown email", "nobody@example.com"), ("known email", "aigerim@example.com")]:
+            for title, email in [("unknown email", "nobody@example.com"), ("known email", "milana@example.com")]:
                 started = time.perf_counter()
                 response = client.post("/auth/login", data={"username": email, "password": "wrong-password-123"})
                 samples[title].append((time.perf_counter() - started) * 1000)
