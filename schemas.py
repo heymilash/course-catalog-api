@@ -5,6 +5,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from pydantic.alias_generators import to_camel
 
 
+class Token(BaseModel):
+    """OAuth2 response names remain snake_case (RFC 6749)."""
+    access_token: str
+    token_type: str = "bearer"
+
+
 class CamelModel(BaseModel):
     model_config = ConfigDict(
         alias_generator=to_camel,
@@ -12,6 +18,13 @@ class CamelModel(BaseModel):
         validate_by_alias=True,
         from_attributes=True,
     )
+
+
+class UserOut(CamelModel):
+    id: int
+    email: EmailStr
+    role: str
+    student_id: int | None
 
 
 class CourseOut(CamelModel):
