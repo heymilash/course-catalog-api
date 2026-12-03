@@ -22,6 +22,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     failed = 0
     with httpx.Client(base_url=args.base_url, timeout=10, trust_env=False) as client:
+        login = client.post("/auth/login", data={
+            "username": "admin@example.com", "password": "admin-demo-password"
+        })
+        login.raise_for_status()
+        client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
         for title, path, body, expected, slug in CASES:
             response = client.post(path, json=body)
             kind = response.json().get("type", "-").rsplit("/", 1)[-1]
