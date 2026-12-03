@@ -1,7 +1,7 @@
--- Lab 7 teaching data: this file deletes existing rows and resets identity counters.
+-- Lab 9 teaching reset: clears users too; run seed_users.py afterwards.
 -- Run after alembic upgrade head. Never use it on a production database.
 BEGIN;
-TRUNCATE enrollments, students, courses RESTART IDENTITY;
+TRUNCATE users, enrollments, students, courses RESTART IDENTITY;
 
 INSERT INTO courses (id, title, description, credits, is_elective, likes, level) VALUES
   ('modern-frontend', 'Modern Frontend: React & Next.js',
